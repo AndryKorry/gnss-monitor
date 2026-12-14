@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GNSS Monitor</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_telemetry">Telemetry</string>
+    <string name="nav_history">History</string>
+    <string name="btn_switch_language">Language: EN</string>
+    <string name="lang_current">EN</string>
+
+    <!-- Telemetry Buttons & Statuses -->
+    <string name="btn_start_session">Start Session</string>
+    <string name="btn_stop_session">Stop Session</string>
+    <string name="btn_stop_session_countdown">Stop Session (in %d s)</string>
+    <string name="lbl_session_id">Session: %s</string>
+    <string name="lbl_started_at">started at: %s</string>
+    <string name="lbl_session_time">Session time: %s</string>
+    <string name="btn_grant_permissions">Grant Permissions</string>
+    <string name="perm_location_desc">Location Permission</string>
+    <string name="perm_gps_provider_desc">GPS Provider</string>
+
+    <!-- Fix Cards -->
+    <string name="title_fused_fix">FusedLocationProvider (Smoothed Position)</string>
+    <string name="title_gps_fix">GPS_PROVIDER (Direct Receiver)</string>
+    <string name="val_waiting_fix">Waiting for first fix…</string>
+    <string name="fmt_lat_lon">Lat: %.6f | Lon: %.6f</string>
+    <string name="fmt_accuracy_altitude">Accuracy: %.1f m | Altitude: %.1f m</string>
+    <string name="fmt_speed_bearing">Speed: %.2f m/s | Bearing: %.1f°</string>
+    <string name="fmt_provider_mock">Provider: %1$s | Mock: %2$s</string>
+    <string name="val_yes">YES</string>
+    <string name="val_no">no</string>
+
+    <!-- GNSS Status -->
+    <string name="title_gnss_satellites">GNSS Satellites (GnssStatus)</string>
+    <string name="fmt_visible_used">Visible: %1$d | Used in fix: %2$d</string>
+    <string name="fmt_cn0_avg_max">Avg C/N0: %1$.1f dB-Hz | Max: %2$.1f dB-Hz</string>
+    <string name="fmt_constellations">Constellations: %s</string>
+
+    <!-- Signal Chart -->
+    <string name="title_cn0_chart">C/N0 Signal Strength Chart (dB-Hz)</string>
+    <string name="lbl_in_fix">■ IN FIX</string>
+    <string name="lbl_idle">■ Visible (idle)</string>
+    <string name="lbl_scale">Scale: 0–50 dB-Hz</string>
+    <string name="lbl_no_satellites_chart">No satellites available for chart</string>
+    <string name="lbl_swipe_hint">◀ Swipe ▶</string>
+
+    <!-- Satellites Table -->
+    <string name="title_satellites_table">Satellites Table (%d)</string>
+    <string name="lbl_no_satellites_table">No visible satellite data</string>
+    <string name="col_sv">SV</string>
+    <string name="col_fix">Fix</string>
+    <string name="col_cn0">C/N0</string>
+    <string name="col_el_az">El / Az</string>
+    <string name="col_freq">Freq</string>
+    <string name="col_data">Data</string>
+
+    <!-- Cellular Network Telemetry -->
+    <string name="title_cellular_telemetry">Cellular Network Telemetry (CellInfo)</string>
+    <string name="lbl_no_cellular_data">No cellular network info available</string>
+    <string name="lbl_registered_cell">Registered Cell</string>
+    <string name="lbl_neighboring_cells">Neighboring Cells (%d)</string>
+    <string name="fmt_cell_operator">Operator: %1$s-%2$s (%3$s)</string>
+    <string name="fmt_cell_identity">Cell ID: %1$s | Area Code (TAC/LAC): %2$s</string>
+    <string name="fmt_cell_pci_arfcn">PCI/PSC: %1$s | Channel (ARFCN): %2$s</string>
+    <string name="fmt_cell_signal_rsrp">Signal: %1$d dBm | RSRP: %2$d dBm | RSRQ: %3$d dB</string>
+    <string name="fmt_cell_sinr_ta">SINR: %1$d dB | TA: %2$s</string>
+
+    <!-- Anti-Spoofing & Anomaly Detector -->
+    <string name="title_spoofing_detector">Spoofing &amp; Anomaly Detector</string>
+    <string name="risk_normal">NORMAL</string>
+    <string name="risk_suspicious">SUSPICIOUS</string>
+    <string name="risk_high_risk">HIGH RISK</string>
+    <string name="desc_risk_normal">No positioning anomalies detected.</string>
+    <string name="desc_risk_suspicious">Minor positioning anomalies or radio network changes detected.</string>
+    <string name="desc_risk_high_risk">Critical position manipulation or simulated coordinates detected!</string>
+    <string name="lbl_active_triggers">Active Triggers (%d)</string>
+
+    <!-- Trigger Titles & Descriptions -->
+    <string name="trig_mock_location_title">Mock Coordinates Detected</string>
+    <string name="trig_mock_location_desc">Coordinates originate from mock location provider or simulated source.</string>
+    <string name="trig_provider_discrepancy_title">Provider Position Discrepancy</string>
+    <string name="trig_provider_discrepancy_desc">Significant discrepancy between FusedLocationProvider and direct GPS_PROVIDER (%s).</string>
+    <string name="trig_speed_jump_title">Impossible Speed / Location Jump</string>
+    <string name="trig_speed_jump_desc">Unrealistic coordinate jump detected between fixes (%s).</string>
+    <string name="trig_no_gnss_for_fix_title">Fix Without GNSS Signals</string>
+    <string name="trig_no_gnss_for_fix_desc">High-accuracy fix received, but 0 satellites are visible or used in fix.</string>
+    <string name="trig_timestamp_anomaly_title">Timestamp Anomaly</string>
+    <string name="trig_timestamp_anomaly_desc">Location timestamp differs significantly from system clock.</string>
+    <string name="trig_flat_cn0_title">Flat C/N0 Distribution (RF Generator)</string>
+    <string name="trig_flat_cn0_desc">Identical signal strength across all satellites, typical of RF spoofing generators.</string>
+    <string name="trig_sat_flush_title">Sudden Satellite Constellation Flush</string>
+    <string name="trig_sat_flush_desc">Sudden total drop in visible satellite count or constellation set.</string>
+    <string name="trig_cell_id_jump_title">Cell ID Jump Without Movement</string>
+    <string name="trig_cell_id_jump_desc">Cell Tower ID changed without corresponding physical movement.</string>
+
+    <!-- History Screen -->
+    <string name="title_sessions_count">Sessions: %d</string>
+    <string name="lbl_no_sessions">No saved sessions. Start a session on the Telemetry tab.</string>
+    <string name="lbl_status_active">ACTIVE</string>
+    <string name="lbl_status_completed">COMPLETED</string>
+    <string name="fmt_session_date_samples">Date: %1$s • Samples: %2$d</string>
+    <string name="fmt_session_expanded_info">Date: %1$s • Samples: %2$d • Max Satellites: %3$d</string>
+    <string name="lbl_start_time">Start: %s</string>
+    <string name="lbl_end_time">End: %s</string>
+    <string name="lbl_end_ongoing">Ongoing</string>
+    <string name="fmt_sats_available">Available Satellites: Visible %1$d | Used %2$d | Max %3$d</string>
+    <string name="title_position_by_provider">Position by Data Source</string>
+    <string name="fmt_fused_pos">FusedLocationProvider: %1$.6f, %2$.6f (±%3$.1f m)</string>
+    <string name="fmt_gps_pos">GPS_PROVIDER: %1$.6f, %2$.6f (±%3$.1f m)</string>
+    <string name="lbl_no_data">no data</string>
+    <string name="title_satellite_dynamics">Satellite Dynamics (C/N0)</string>
+    <string name="fmt_sat_dynamics_info">Points: %1$d | Last C/N0: %2$.1f dB-Hz | El: %3$.0f° | Az: %4$.0f°</string>
+    <string name="fmt_start_current_cn0">Start: %1$.1f dB-Hz -> Current: %2$.1f dB-Hz</string>
+    <string name="lbl_no_sat_series_data">No data for selected satellite</string>
+    <string name="title_session_anomalies">Anomalies &amp; Security Summary</string>
+    <string name="fmt_highest_risk">Highest Risk Reached: %s</string>
+    <string name="fmt_anomalies_recorded">Recorded Anomaly Events: %d</string>
+    <string name="lbl_no_anomalies_recorded">No security anomalies detected during this session.</string>
+
+    <!-- Home Screen Content -->
+    <string name="home_header_title">GNSS Monitor</string>
+    <string name="home_header_desc">Satellite Signal, Constellation &amp; Positioning Telemetry Monitor</string>
+
+    <string name="home_collected_title">What Information We Collect</string>
+    <string name="home_collected_intro">The application operates locally on your device and polls hardware positioning sensors to analyze the satellite and radio environment:</string>
+
+    <string name="home_gnss_telemetry_title">GNSS Satellite Telemetry (GnssStatus)</string>
+    <string name="home_gnss_telemetry_desc">• SV ID (Satellite ID) &amp; Constellation (GPS, GLONASS, BeiDou, Galileo, SBAS, QZSS, NavIC)\n• Signal level C/N0 (Carrier-to-Noise Ratio in dB-Hz)\n• Carrier frequencies (L1 ~1575.42 MHz, L5 ~1176.45 MHz, B1I ~1561.1 MHz)\n• Elevation and Azimuth angles\n• FIX status (whether satellite is used in position calculation)\n• Ephemeris and Almanac presence</string>
+
+    <string name="home_location_data_title">Positioning Data (FixSnapshots)</string>
+    <string name="home_location_data_desc">• Geographic coordinates (Latitude / Longitude)\n• Accuracy estimation in meters\n• Altitude above sea level and speed\n• Bearing / direction of movement\n• Measurement source (GPS_PROVIDER vs FusedLocationProvider)</string>
+
+    <string name="home_cellular_title">Cellular Network Telemetry (CellInfo)</string>
+    <string name="home_cellular_desc">• Network technology (2G/GSM, 3G/WCDMA, 4G/LTE, 5G/NR)\n• Registered and neighboring cell IDs (CI/CID/NCI, TAC/LAC, PCI/PSC)\n• Operator codes (MCC, MNC)\n• Radio signal levels (RSRP, RSRQ, RSSNR, SINR, TA, dBm)</string>
+
+    <string name="home_schema_title">Satellite Navigation Principles &amp; Workflow</string>
+    <string name="home_schema_intro">How your smartphone calculates coordinates using satellites:</string>
+
+    <string name="home_step1_title">1. Satellite Signal Broadcast</string>
+    <string name="home_step1_desc">Satellites orbit Earth at ~20,000 km altitude and continuously broadcast radio signals timestamped with precise atomic clocks and orbital parameters (ephemeris).</string>
+
+    <string name="home_step2_title">2. Time &amp; Pseudorange Measurement</string>
+    <string name="home_step2_desc">The smartphone receiver measures signal time of flight from satellite to antenna. Multiplying this delay by the speed of light yields the distance (pseudorange) to each satellite.</string>
+
+    <string name="home_step3_title">3. Trilateration Method (3D Fix)</string>
+    <string name="home_step3_desc">To compute 3D position (latitude, longitude, altitude) and solve receiver clock bias, the chipset requires signals from at least 4 satellites IN FIX.</string>
+
+    <string name="home_step4_title">4. Dual-Frequency Reception (L1 + L5)</string>
+    <string name="home_step4_desc">Modern smartphones receive signals on dual frequencies (e.g. L1 and L5), eliminating ionospheric signal delay and multi-path reflection errors from buildings.</string>
+
+    <string name="home_diff_title">Differences: GPS, GNSS &amp; Android Location</string>
+
+    <string name="home_gps_vs_gnss_title">GPS vs GNSS</string>
+    <string name="home_gps_vs_gnss_desc">• GPS (Global Positioning System) refers specifically to the US NAVSTAR satellite constellation.\n• GNSS (Global Navigation Satellite System) is the umbrella term for ALL constellations globally: GPS (USA), GLONASS (Europe/Others), Galileo (European Union), BeiDou (China), QZSS (Japan), NavIC (India).</string>
+
+    <string name="home_gps_vs_fused_title">GPS_PROVIDER vs FusedLocationProvider</string>
+    <string name="home_gps_vs_fused_desc">• GPS_PROVIDER (Direct Hardware Receiver) — direct access to the device GNSS hardware chip. Works outdoors under open sky, produces raw satellite telemetry, and consumes more power.\n\n• FusedLocationProvider (Smoothed Location) — Google Play Services intelligent fusion layer. Blends GPS, Wi-Fi networks, Cell Towers, Bluetooth beacons, and motion sensors (accelerometer/gyroscope) for instant indoor location and high battery efficiency.</string>
+    <string name="fmt_history_cell_records">Cell samples: %1$d | Unique cells: %2$d</string>
+</resources>
