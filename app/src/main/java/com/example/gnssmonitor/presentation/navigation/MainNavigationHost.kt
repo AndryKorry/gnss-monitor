@@ -1,10 +1,6 @@
 package com.example.gnssmonitor.presentation.navigation
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -49,7 +44,6 @@ fun MainNavigationHost(
     onClearExportResult: () -> Unit,
     onToggleLanguage: () -> Unit,
     currentLanguageTag: String,
-    onOtherDestinationContent: @Composable (AppDestination, PaddingValues) -> Unit = { _, _ -> },
     startDestination: AppDestination = AppDestination.TELEMETRY
 ) {
     var currentDestination by rememberSaveable { mutableStateOf(startDestination) }
@@ -137,6 +131,7 @@ fun MainNavigationHost(
                     onSelectSatellite = onSelectSatellite,
                     onExportSession = onExportSession,
                     onClearExportResult = onClearExportResult,
+                    anomalyTimestampsMs = historyState.anomalyTimestampsMs,
                     contentPadding = innerPadding
                 )
 

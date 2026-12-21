@@ -8,6 +8,7 @@ import com.example.gnssmonitor.domain.model.SessionAnomalySummary
 import com.example.gnssmonitor.domain.model.SessionHistoryUiState
 import com.example.gnssmonitor.domain.model.SpoofingRiskLevel
 import com.example.gnssmonitor.domain.model.isSatelliteSeriesAtRisk
+import com.example.gnssmonitor.domain.model.satelliteDisplayKey
 import com.example.gnssmonitor.domain.usecase.ObserveLocationTelemetryUseCase
 import com.example.gnssmonitor.domain.usecase.SessionUseCases
 import kotlinx.coroutines.Job
@@ -25,7 +26,8 @@ import kotlin.math.abs
 class TelemetryViewModel(
     private val observeLocationTelemetryUseCase: ObserveLocationTelemetryUseCase,
     private val sessionUseCases: SessionUseCases,
-    private val exportSessionEvalJsonlUseCase: com.example.gnssmonitor.domain.usecase.ExportSessionEvalJsonlUseCase
+    private val exportSessionEvalJsonlUseCase: com.example.gnssmonitor.domain.usecase.ExportSessionEvalJsonlUseCase,
+    private val clock: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     val state: StateFlow<LocationTelemetryState> = observeLocationTelemetryUseCase.state
@@ -80,7 +82,7 @@ class TelemetryViewModel(
                     return@launch
                 }
 
-                val nowMs = System.currentTimeMillis()
+                val nowMs = clock()
                 val newId = sessionUseCases.startNewSession(nowMs = nowMs)
                 activeSessionId = newId
 
@@ -282,7 +284,7 @@ class TelemetryViewModel(
         elapsedTimerJob?.cancel()
         elapsedTimerJob = viewModelScope.launch {
             while (true) {
-                val diffMs = (System.currentTimeMillis() - startedAtMs).coerceAtLeast(0L)
+                val diffMs = (clock() - startedAtMs).coerceAtLeast(0L)
                 val elapsedSec = diffMs / 1_000L
                 val canStop = elapsedSec >= 30L
                 val remainingSec = (30L - elapsedSec).coerceAtLeast(0L).toInt()

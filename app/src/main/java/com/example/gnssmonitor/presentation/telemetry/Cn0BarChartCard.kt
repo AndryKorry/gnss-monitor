@@ -1,6 +1,5 @@
 package com.example.gnssmonitor.presentation.telemetry
 
-import android.location.GnssStatus
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.gnssmonitor.R
 import com.example.gnssmonitor.domain.model.SatelliteInfo
+import com.example.gnssmonitor.domain.model.constellationShortCode
 import java.util.Locale
 
 @Composable
@@ -149,25 +149,5 @@ fun Cn0BarChartCard(
                 }
             }
         }
-    }
-}
-
-internal fun constellationShortCode(type: Int): String = when (type) {
-    GnssStatus.CONSTELLATION_GPS -> "G"
-    GnssStatus.CONSTELLATION_SBAS -> "S"
-    GnssStatus.CONSTELLATION_GALILEO -> "E"
-    GnssStatus.CONSTELLATION_GLONASS -> "R"
-    GnssStatus.CONSTELLATION_BEIDOU -> "C"
-    GnssStatus.CONSTELLATION_QZSS -> "J"
-    GnssStatus.CONSTELLATION_IRNSS -> "I"
-    else -> "?"
-}
-
-fun satelliteDisplayKey(constellationType: Int, svid: Int, carrierFreqMhz: Float? = null): String {
-    val code = constellationShortCode(constellationType)
-    return if (carrierFreqMhz != null && carrierFreqMhz > 0f) {
-        String.format(Locale.US, "%s%d (%.1f)", code, svid, carrierFreqMhz)
-    } else {
-        "$code$svid"
     }
 }

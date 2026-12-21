@@ -160,4 +160,15 @@
     <string name="btn_export_jsonl">Експортувати JSONL</string>
     <string name="msg_export_success">Сесію успішно експортовано</string>
     <string name="msg_export_error">Помилка експорту сесії</string>
+    <string name="cell_status_registered">[Зареєстрована]</string>
+    <string name="cell_status_unconnected">[Доступна / Не підключена]</string>
+    <string name="fmt_spoofing_status">Статус: %s</string>
+    <string name="sat_risk_high_anomaly_signal">⚠️ ВИСОКИЙ РИЗИК: Активний під час аномалії спуфінгу та стрибка/низького C/N0.</string>
+    <string name="sat_risk_anomaly_event">⚠️ УВАГА: Супутник активний під час аномалії позиціонування/спуфінгу.</string>
+    <string name="sat_risk_cn0_variation">⚠️ ПІДОЗРА: Виявлено суттєву зміну рівня сигналу C/N0.</string>
+    <string name="sat_risk_low_cn0">⚠️ АНОМАЛІЯ: Виявлено низький рівень сигналу C/N0.</string>
+    <string name="sat_risk_normal">🟢 Нормальна динаміка сигналу (стабільний C/N0).</string>
+    <string name="fmt_history_sat_metrics">C/N0: %1$.1f dB-Hz • El: %2$.0f° • Az: %3$.0f° • %4$d</string>
+    <string name="cd_collapse">Згорнути</string>
+    <string name="cd_expand">Розгорнути</string>
 </resources>

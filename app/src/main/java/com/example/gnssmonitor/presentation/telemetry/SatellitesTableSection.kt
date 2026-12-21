@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gnssmonitor.R
 import com.example.gnssmonitor.domain.model.SatelliteInfo
+import com.example.gnssmonitor.domain.model.constellationShortCode
 import java.util.Locale
 
 @Composable

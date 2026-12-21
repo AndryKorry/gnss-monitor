@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.telephony.CellIdentityNr
 import android.telephony.CellInfo
 import android.telephony.CellInfoGsm
 import android.telephony.CellInfoLte
@@ -32,7 +33,7 @@ class AndroidCellularRepository(
     private val _cellularState = MutableStateFlow(CellularTelemetryState())
     val cellularState: StateFlow<CellularTelemetryState> = _cellularState.asStateFlow()
 
-    private var telephonyCallback: Any? = null
+    private var telephonyCallback: TelephonyCallback? = null
 
     fun hasPhonePermissions(): Boolean {
         val fineLocation = ContextCompat.checkSelfPermission(
@@ -72,6 +73,7 @@ class AndroidCellularRepository(
     }
 
     fun startUpdates() {
+        stopUpdates()
         refresh()
         if (!hasPhonePermissions()) return
 
@@ -87,41 +89,23 @@ class AndroidCellularRepository(
                 callback
             )
         } catch (_: SecurityException) {
+            telephonyCallback = null
         }
     }
 
     fun stopUpdates() {
-        (telephonyCallback as? TelephonyCallback)?.let {
-            telephonyManager.unregisterTelephonyCallback(it)
+        telephonyCallback?.let {
+            runCatching { telephonyManager.unregisterTelephonyCallback(it) }
         }
         telephonyCallback = null
     }
 
-    private val knownCells = mutableMapOf<String, CellInfoSnapshot>()
-
     private fun updateCellInfo(cellInfoList: List<CellInfo>) {
-        val parsed = cellInfoList.mapNotNull { parseCellInfo(it) }
-        for (cell in parsed) {
-            val key = "${cell.cellType}-${cell.mcc}-${cell.mnc}-${cell.cellId}-${cell.areaCode}-${cell.pci}-${cell.arfcn}"
-            knownCells[key] = cell
-        }
-
-        val allKnown = knownCells.values.toList()
-        val registered = parsed.firstOrNull { it.isRegistered }
-            ?: allKnown.firstOrNull { it.isRegistered }
-            ?: parsed.firstOrNull()
-            ?: allKnown.firstOrNull()
-
-        val neighbors = allKnown.filter { it != registered }
-
-        _cellularState.update {
-            it.copy(
-                hasPermission = true,
-                registeredCell = registered,
-                neighboringCells = neighbors,
-                cells = allKnown
-            )
-        }
+        val parsed = cellInfoList.mapNotNull(::parseCellInfo)
+        _cellularState.value = CellularSnapshotNormalizer.buildState(
+            hasPermission = true,
+            parsedCells = parsed
+        )
     }
 
     private fun parseCellInfo(cellInfo: CellInfo): CellInfoSnapshot? {
@@ -132,36 +116,36 @@ class AndroidCellularRepository(
                 CellInfoSnapshot(
                     cellType = "LTE (4G)",
                     isRegistered = cellInfo.isRegistered,
-                    mcc = sanitizeString(id.mccString),
-                    mnc = sanitizeString(id.mncString),
-                    cellId = sanitizeInt(id.ci)?.toString(),
-                    areaCode = sanitizeInt(id.tac)?.toString(),
-                    pci = sanitizeInt(id.pci)?.toString(),
-                    arfcn = sanitizeInt(id.earfcn)?.toString(),
-                    dbm = sanitizeInt(signal.dbm),
-                    rsrp = sanitizeInt(signal.rsrp),
-                    rsrq = sanitizeInt(signal.rsrq),
-                    rssnr = sanitizeInt(signal.rssnr),
-                    timingAdvance = sanitizeInt(signal.timingAdvance)
+                    mcc = CellularSnapshotNormalizer.sanitizeString(id.mccString),
+                    mnc = CellularSnapshotNormalizer.sanitizeString(id.mncString),
+                    cellId = CellularSnapshotNormalizer.sanitizeInt(id.ci)?.toString(),
+                    areaCode = CellularSnapshotNormalizer.sanitizeInt(id.tac)?.toString(),
+                    pci = CellularSnapshotNormalizer.sanitizeInt(id.pci)?.toString(),
+                    arfcn = CellularSnapshotNormalizer.sanitizeInt(id.earfcn)?.toString(),
+                    dbm = CellularSnapshotNormalizer.sanitizeInt(signal.dbm),
+                    rsrp = CellularSnapshotNormalizer.sanitizeInt(signal.rsrp),
+                    rsrq = CellularSnapshotNormalizer.sanitizeInt(signal.rsrq),
+                    rssnr = CellularSnapshotNormalizer.sanitizeInt(signal.rssnr),
+                    timingAdvance = CellularSnapshotNormalizer.sanitizeInt(signal.timingAdvance)
                 )
             }
 
             is CellInfoNr -> {
-                val id = cellInfo.cellIdentity as? android.telephony.CellIdentityNr ?: return null
+                val id = cellInfo.cellIdentity as? CellIdentityNr ?: return null
                 val signal = cellInfo.cellSignalStrength as? CellSignalStrengthNr
                 CellInfoSnapshot(
                     cellType = "NR (5G)",
                     isRegistered = cellInfo.isRegistered,
-                    mcc = sanitizeString(id.mccString),
-                    mnc = sanitizeString(id.mncString),
-                    cellId = sanitizeLong(id.nci)?.toString(),
-                    areaCode = sanitizeInt(id.tac)?.toString(),
-                    pci = sanitizeInt(id.pci)?.toString(),
-                    arfcn = sanitizeInt(id.nrarfcn)?.toString(),
-                    dbm = sanitizeInt(signal?.dbm),
-                    rsrp = sanitizeInt(signal?.ssRsrp),
-                    rsrq = sanitizeInt(signal?.ssRsrq),
-                    rssnr = sanitizeInt(signal?.ssSinr),
+                    mcc = CellularSnapshotNormalizer.sanitizeString(id.mccString),
+                    mnc = CellularSnapshotNormalizer.sanitizeString(id.mncString),
+                    cellId = CellularSnapshotNormalizer.sanitizeLong(id.nci)?.toString(),
+                    areaCode = CellularSnapshotNormalizer.sanitizeInt(id.tac)?.toString(),
+                    pci = CellularSnapshotNormalizer.sanitizeInt(id.pci)?.toString(),
+                    arfcn = CellularSnapshotNormalizer.sanitizeInt(id.nrarfcn)?.toString(),
+                    dbm = CellularSnapshotNormalizer.sanitizeInt(signal?.dbm),
+                    rsrp = CellularSnapshotNormalizer.sanitizeInt(signal?.ssRsrp),
+                    rsrq = CellularSnapshotNormalizer.sanitizeInt(signal?.ssRsrq),
+                    rssnr = CellularSnapshotNormalizer.sanitizeInt(signal?.ssSinr),
                     timingAdvance = null
                 )
             }
@@ -172,13 +156,13 @@ class AndroidCellularRepository(
                 CellInfoSnapshot(
                     cellType = "WCDMA (3G)",
                     isRegistered = cellInfo.isRegistered,
-                    mcc = sanitizeString(id.mccString),
-                    mnc = sanitizeString(id.mncString),
-                    cellId = sanitizeInt(id.cid)?.toString(),
-                    areaCode = sanitizeInt(id.lac)?.toString(),
-                    pci = sanitizeInt(id.psc)?.toString(),
-                    arfcn = sanitizeInt(id.uarfcn)?.toString(),
-                    dbm = sanitizeInt(signal.dbm),
+                    mcc = CellularSnapshotNormalizer.sanitizeString(id.mccString),
+                    mnc = CellularSnapshotNormalizer.sanitizeString(id.mncString),
+                    cellId = CellularSnapshotNormalizer.sanitizeInt(id.cid)?.toString(),
+                    areaCode = CellularSnapshotNormalizer.sanitizeInt(id.lac)?.toString(),
+                    pci = CellularSnapshotNormalizer.sanitizeInt(id.psc)?.toString(),
+                    arfcn = CellularSnapshotNormalizer.sanitizeInt(id.uarfcn)?.toString(),
+                    dbm = CellularSnapshotNormalizer.sanitizeInt(signal.dbm),
                     rsrp = null,
                     rsrq = null,
                     rssnr = null,
@@ -192,13 +176,13 @@ class AndroidCellularRepository(
                 CellInfoSnapshot(
                     cellType = "GSM (2G)",
                     isRegistered = cellInfo.isRegistered,
-                    mcc = sanitizeString(id.mccString),
-                    mnc = sanitizeString(id.mncString),
-                    cellId = sanitizeInt(id.cid)?.toString(),
-                    areaCode = sanitizeInt(id.lac)?.toString(),
-                    pci = sanitizeInt(id.bsic)?.toString(),
-                    arfcn = sanitizeInt(id.arfcn)?.toString(),
-                    dbm = sanitizeInt(signal.dbm),
+                    mcc = CellularSnapshotNormalizer.sanitizeString(id.mccString),
+                    mnc = CellularSnapshotNormalizer.sanitizeString(id.mncString),
+                    cellId = CellularSnapshotNormalizer.sanitizeInt(id.cid)?.toString(),
+                    areaCode = CellularSnapshotNormalizer.sanitizeInt(id.lac)?.toString(),
+                    pci = CellularSnapshotNormalizer.sanitizeInt(id.bsic)?.toString(),
+                    arfcn = CellularSnapshotNormalizer.sanitizeInt(id.arfcn)?.toString(),
+                    dbm = CellularSnapshotNormalizer.sanitizeInt(signal.dbm),
                     rsrp = null,
                     rsrq = null,
                     rssnr = null,
@@ -208,24 +192,5 @@ class AndroidCellularRepository(
 
             else -> null
         }
-    }
-
-    private fun sanitizeInt(value: Int?): Int? {
-        if (value == null || value == Int.MAX_VALUE) return null
-        return value
-    }
-
-    private fun sanitizeLong(value: Long?): Long? {
-        if (value == null || value == Long.MAX_VALUE) return null
-        return value
-    }
-
-    private fun sanitizeString(value: String?): String? {
-        if (value.isNull_or_blank()) return null
-        return value
-    }
-
-    private fun String?.isNull_or_blank(): Boolean {
-        return this == null || this.trim().isEmpty() || this == "null"
     }
 }

@@ -51,8 +51,9 @@ import com.example.gnssmonitor.R
 import com.example.gnssmonitor.domain.model.GnssSession
 import com.example.gnssmonitor.domain.model.SatelliteSamplePoint
 import com.example.gnssmonitor.domain.model.SessionHistoryUiState
+import com.example.gnssmonitor.domain.model.SatelliteRiskReason
 import com.example.gnssmonitor.domain.model.SpoofingRiskLevel
-import com.example.gnssmonitor.domain.model.getSatelliteRiskDescription
+import com.example.gnssmonitor.domain.model.getSatelliteRiskReason
 import com.example.gnssmonitor.domain.model.satelliteDisplayKey
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -242,7 +243,9 @@ private fun SessionsExpandableCard(
                             } else {
                                 Icons.Rounded.ExpandMore
                             },
-                            contentDescription = if (isExpanded) "Collapse" else "Expand"
+                            contentDescription = stringResource(
+                                if (isExpanded) R.string.cd_collapse else R.string.cd_expand
+                            )
                         )
                     }
 
@@ -634,7 +637,7 @@ private fun HistorySatelliteDetailCard(
                 text = if (latest != null) {
                     String.format(
                         Locale.US,
-                        "C/N0: %.1f dB-Hz • El: %.0f° • Az: %.0f° • %d",
+                        stringResource(R.string.fmt_history_sat_metrics),
                         latest.cn0DbHz,
                         latest.elevationDeg,
                         latest.azimuthDeg,
@@ -646,17 +649,23 @@ private fun HistorySatelliteDetailCard(
                 style = MaterialTheme.typography.bodySmall
             )
 
-            val riskNote = getSatelliteRiskDescription(series, anomalyTimestampsMs)
-            if (riskNote != null) {
+            val riskReason = getSatelliteRiskReason(series, anomalyTimestampsMs)
+            if (riskReason != null) {
+                val riskResId = when (riskReason) {
+                    SatelliteRiskReason.HIGH_RISK_ANOMALY_AND_SIGNAL -> R.string.sat_risk_high_anomaly_signal
+                    SatelliteRiskReason.ANOMALY_EVENT -> R.string.sat_risk_anomaly_event
+                    SatelliteRiskReason.CN0_VARIATION -> R.string.sat_risk_cn0_variation
+                    SatelliteRiskReason.LOW_CN0 -> R.string.sat_risk_low_cn0
+                }
                 Text(
-                    text = riskNote,
+                    text = stringResource(riskResId),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.SemiBold
                 )
             } else {
                 Text(
-                    text = "🟢 Normal signal dynamics (stable C/N0).",
+                    text = stringResource(R.string.sat_risk_normal),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -714,7 +723,9 @@ private fun HistoryCellDetailContent(cell: com.example.gnssmonitor.data.local.Ce
     val opMcc = cell.mcc ?: "—"
     val opMnc = cell.mnc ?: "—"
     val type = cell.cellType
-    val regStatus = if (cell.isRegistered) "[Registered]" else "[Unconnected / Available]"
+    val regStatus = stringResource(
+        if (cell.isRegistered) R.string.cell_status_registered else R.string.cell_status_unconnected
+    )
 
     Column(
         modifier = Modifier

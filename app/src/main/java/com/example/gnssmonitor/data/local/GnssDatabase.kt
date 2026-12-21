@@ -28,8 +28,7 @@ abstract class GnssDatabase : RoomDatabase() {
                     context.applicationContext,
                     GnssDatabase::class.java,
                     "gnss_monitor.db"
-                ).fallbackToDestructiveMigration(true)
-                .build().also { instance = it }
+                ).build().also { instance = it }
             }
         }
     }

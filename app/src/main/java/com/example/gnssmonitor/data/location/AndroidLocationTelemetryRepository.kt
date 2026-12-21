@@ -62,7 +62,14 @@ class AndroidLocationTelemetryRepository(
             cellularRepository.cellularState.collect { cellState ->
                 _telemetryState.update { current ->
                     val updated = current.copy(cellular = cellState)
-                    updated.copy(spoofingResult = spoofingDetector.evaluate(updated))
+                    updated.copy(
+                        spoofingResult = spoofingDetector.evaluate(
+                            telemetry = updated,
+                            updateGps = false,
+                            updateGnss = false,
+                            updateCell = true
+                        )
+                    )
                 }
             }
         }
@@ -89,7 +96,14 @@ class AndroidLocationTelemetryRepository(
                 isGpsEnabled = isGpsProviderEnabled(),
                 cellular = cellularRepository.cellularState.value
             )
-            updated.copy(spoofingResult = spoofingDetector.evaluate(updated))
+            updated.copy(
+                spoofingResult = spoofingDetector.evaluate(
+                    telemetry = updated,
+                    updateGps = false,
+                    updateGnss = false,
+                    updateCell = false
+                )
+            )
         }
     }
 
@@ -98,8 +112,6 @@ class AndroidLocationTelemetryRepository(
         val granted = hasFineLocationPermission()
         val gpsOn = isGpsProviderEnabled()
 
-        cellularRepository.startUpdates()
-
         _telemetryState.update { current ->
             val updated = current.copy(
                 hasFinePermission = granted,
@@ -107,10 +119,21 @@ class AndroidLocationTelemetryRepository(
                 cellular = cellularRepository.cellularState.value,
                 errorMessage = if (!granted) "ACCESS_FINE_LOCATION permission not granted" else null
             )
-            updated.copy(spoofingResult = spoofingDetector.evaluate(updated))
+            updated.copy(
+                spoofingResult = spoofingDetector.evaluate(
+                    telemetry = updated,
+                    updateGps = false,
+                    updateGnss = false,
+                    updateCell = false
+                )
+            )
         }
 
-        if (!granted) return
+        if (!granted) {
+            cellularRepository.refresh()
+            return
+        }
+        cellularRepository.startUpdates()
         if (isRunning) {
             if (gpsLocationListener == null && isGpsProviderEnabled()) {
                 startGpsProvider(intervalMs, minDistanceMeters)
@@ -129,7 +152,14 @@ class AndroidLocationTelemetryRepository(
         if (!isGpsProviderEnabled()) {
             _telemetryState.update { current ->
                 val updated = current.copy(errorMessage = "GPS_PROVIDER is disabled in settings")
-                updated.copy(spoofingResult = spoofingDetector.evaluate(updated))
+                updated.copy(
+                    spoofingResult = spoofingDetector.evaluate(
+                        telemetry = updated,
+                        updateGps = false,
+                        updateGnss = false,
+                        updateCell = false
+                    )
+                )
             }
             return
         }
@@ -141,7 +171,14 @@ class AndroidLocationTelemetryRepository(
                     gpsFix = location.toFixSnapshot(fallbackProvider = LocationManager.GPS_PROVIDER),
                     errorMessage = null
                 )
-                updated.copy(spoofingResult = spoofingDetector.evaluate(updated))
+                updated.copy(
+                    spoofingResult = spoofingDetector.evaluate(
+                        telemetry = updated,
+                        updateGps = true,
+                        updateGnss = false,
+                        updateCell = false
+                    )
+                )
             }
         }
 
@@ -222,7 +259,14 @@ class AndroidLocationTelemetryRepository(
                             satellites = sortedSatellites
                         )
                     )
-                    updated.copy(spoofingResult = spoofingDetector.evaluate(updated))
+                    updated.copy(
+                        spoofingResult = spoofingDetector.evaluate(
+                            telemetry = updated,
+                            updateGps = false,
+                            updateGnss = true,
+                            updateCell = false
+                        )
+                    )
                 }
             }
         }
@@ -249,7 +293,14 @@ class AndroidLocationTelemetryRepository(
                         fusedFix = last.toFixSnapshot(fallbackProvider = "fused"),
                         errorMessage = null
                     )
-                    updated.copy(spoofingResult = spoofingDetector.evaluate(updated))
+                    updated.copy(
+                        spoofingResult = spoofingDetector.evaluate(
+                            telemetry = updated,
+                            updateGps = false,
+                            updateGnss = false,
+                            updateCell = false
+                        )
+                    )
                 }
             }
         }

@@ -160,4 +160,15 @@
     <string name="btn_export_jsonl">Export JSONL</string>
     <string name="msg_export_success">Session exported successfully</string>
     <string name="msg_export_error">Failed to export session</string>
+    <string name="cell_status_registered">[Registered]</string>
+    <string name="cell_status_unconnected">[Unconnected / Available]</string>
+    <string name="fmt_spoofing_status">Status: %s</string>
+    <string name="sat_risk_high_anomaly_signal">⚠️ HIGH RISK: Active during session spoofing anomaly &amp; signal fluctuation/low C/N0.</string>
+    <string name="sat_risk_anomaly_event">⚠️ WARNING: Satellite active during session positioning/spoofing anomaly event.</string>
+    <string name="sat_risk_cn0_variation">⚠️ SUSPICIOUS: C/N0 signal strength variation detected.</string>
+    <string name="sat_risk_low_cn0">⚠️ ANOMALY: Low C/N0 signal level detected.</string>
+    <string name="sat_risk_normal">🟢 Normal signal dynamics (stable C/N0).</string>
+    <string name="fmt_history_sat_metrics">C/N0: %1$.1f dB-Hz • El: %2$.0f° • Az: %3$.0f° • %4$d</string>
+    <string name="cd_collapse">Collapse</string>
+    <string name="cd_expand">Expand</string>
 </resources>

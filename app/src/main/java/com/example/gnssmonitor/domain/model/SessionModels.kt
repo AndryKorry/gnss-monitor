@@ -78,13 +78,23 @@ fun satelliteDisplayKey(constellationType: Int, svid: Int, carrierFreqMhz: Float
     }
 }
 
-fun isSatelliteSeriesAtRisk(series: List<SatelliteSamplePoint>, anomalyTimestampsMs: Set<Long>): Boolean {
-    return getSatelliteRiskDescription(series, anomalyTimestampsMs) != null
+enum class SatelliteRiskReason {
+    HIGH_RISK_ANOMALY_AND_SIGNAL,
+    ANOMALY_EVENT,
+    CN0_VARIATION,
+    LOW_CN0
 }
 
-fun getSatelliteRiskDescription(series: List<SatelliteSamplePoint>, anomalyTimestampsMs: Set<Long>): String? {
+fun isSatelliteSeriesAtRisk(series: List<SatelliteSamplePoint>, anomalyTimestampsMs: Set<Long>): Boolean {
+    return getSatelliteRiskReason(series, anomalyTimestampsMs) != null
+}
+
+fun getSatelliteRiskReason(
+    series: List<SatelliteSamplePoint>,
+    anomalyTimestampsMs: Set<Long>
+): SatelliteRiskReason? {
     val hasAnomalyTime = series.any { pt ->
-        anomalyTimestampsMs.any { abs(it - pt.timestampMs) <= 60000L } || pt.timestampMs in anomalyTimestampsMs || anomalyTimestampsMs.isNotEmpty()
+        anomalyTimestampsMs.any { abs(it - pt.timestampMs) <= 60_000L }
     }
     val hasJump = series.indices.any { idx ->
         val pt = series[idx]
@@ -96,10 +106,10 @@ fun getSatelliteRiskDescription(series: List<SatelliteSamplePoint>, anomalyTimes
     val hasLowSignal = series.any { it.cn0DbHz < 25f }
 
     return when {
-        hasAnomalyTime && (hasJump || hasLowSignal) -> "⚠️ HIGH RISK: Active during session spoofing anomaly & signal fluctuation/low C/N0."
-        hasAnomalyTime -> "⚠️ WARNING: Satellite active during session positioning/spoofing anomaly event."
-        hasJump -> "⚠️ SUSPICIOUS: C/N0 signal strength variation detected."
-        hasLowSignal -> "⚠️ ANOMALY: Low C/N0 signal level detected."
+        hasAnomalyTime && (hasJump || hasLowSignal) -> SatelliteRiskReason.HIGH_RISK_ANOMALY_AND_SIGNAL
+        hasAnomalyTime -> SatelliteRiskReason.ANOMALY_EVENT
+        hasJump -> SatelliteRiskReason.CN0_VARIATION
+        hasLowSignal -> SatelliteRiskReason.LOW_CN0
         else -> null
     }
 }

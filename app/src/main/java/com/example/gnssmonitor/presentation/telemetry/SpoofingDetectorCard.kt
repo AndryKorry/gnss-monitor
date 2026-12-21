@@ -112,7 +112,7 @@ fun SpoofingDetectorCard(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Status: $riskTitle",
+                            text = stringResource(R.string.fmt_spoofing_status, riskTitle),
                             style = MaterialTheme.typography.labelSmall,
                             color = riskColor,
                             fontWeight = FontWeight.SemiBold

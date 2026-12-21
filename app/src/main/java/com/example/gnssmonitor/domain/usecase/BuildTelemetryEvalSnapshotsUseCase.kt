@@ -4,11 +4,8 @@ import com.example.gnssmonitor.data.local.CellularSampleEntity
 import com.example.gnssmonitor.data.local.SpoofingEventEntity
 import com.example.gnssmonitor.domain.model.SatelliteSamplePoint
 import com.example.gnssmonitor.domain.model.TelemetryEvalSnapshot
+import com.example.gnssmonitor.domain.util.haversineMeters
 import kotlin.math.abs
-import kotlin.math.asin
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 class BuildTelemetryEvalSnapshotsUseCase {
 
@@ -114,7 +111,9 @@ class BuildTelemetryEvalSnapshotsUseCase {
 
             // Spoofing events / anomalies in window
             val windowSpoofing = sortedSpoofing.filter { abs(it.timestampMs - bucketTimeMs) <= windowMs }
-            val localRiskLevel = windowSpoofing.map { it.riskLevel }.maxOrNull() ?: "NORMAL"
+            val localRiskLevel = windowSpoofing
+                .maxByOrNull { riskRank(it.riskLevel) }
+                ?.riskLevel ?: "NORMAL"
             val localAnomalyFlags = windowSpoofing.flatMap { event ->
                 event.triggeredTypes.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             }.distinct()
@@ -162,14 +161,10 @@ class BuildTelemetryEvalSnapshotsUseCase {
         else -> "OTHER"
     }
 
-    private fun haversineMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val r = 6371000.0 // Earth radius in meters
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = sin(dLat / 2) * sin(dLat / 2) +
-                cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
-                sin(dLon / 2) * sin(dLon / 2)
-        val c = 2 * asin(sqrt(a))
-        return r * c
+    private fun riskRank(level: String): Int = when (level) {
+        "HIGH_RISK" -> 3
+        "SUSPICIOUS" -> 2
+        "NORMAL" -> 1
+        else -> 0
     }
 }

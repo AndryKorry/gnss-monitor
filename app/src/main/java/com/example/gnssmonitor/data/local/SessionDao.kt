@@ -30,7 +30,7 @@ interface SessionDao {
     suspend fun insertSatelliteSamples(samples: List<SatelliteSampleEntity>)
 
     @Insert
-    suspend fun insertCellularSample(sample: CellularSampleEntity)
+    suspend fun insertCellularSamples(samples: List<CellularSampleEntity>)
 
     @Insert
     suspend fun insertSpoofingEvent(event: SpoofingEventEntity)

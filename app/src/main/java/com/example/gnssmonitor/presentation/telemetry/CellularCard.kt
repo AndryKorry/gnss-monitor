@@ -85,7 +85,9 @@ private fun CellDetailContent(cell: CellInfoSnapshot) {
         val opMcc = cell.mcc ?: "—"
         val opMnc = cell.mnc ?: "—"
         val type = cell.cellType
-        val regStatus = if (cell.isRegistered) "[Registered]" else "[Unconnected / Available]"
+        val regStatus = stringResource(
+            if (cell.isRegistered) R.string.cell_status_registered else R.string.cell_status_unconnected
+        )
 
         Text(
             text = "${stringResource(R.string.fmt_cell_operator, opMcc, opMnc, type)} $regStatus",

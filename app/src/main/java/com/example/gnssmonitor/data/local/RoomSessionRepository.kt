@@ -102,28 +102,30 @@ class RoomSessionRepository(
         val cells = telemetry.cellular.cells.ifEmpty {
             listOfNotNull(telemetry.cellular.registeredCell) + telemetry.cellular.neighboringCells
         }
-        val uniqueCells = cells.distinctBy { 
-            listOf(it.cellType, it.mcc, it.mnc, it.cellId, it.areaCode, it.pci, it.arfcn) 
+        val uniqueCells = cells.distinctBy {
+            listOf(it.cellType, it.mcc, it.mnc, it.cellId, it.areaCode, it.pci, it.arfcn)
         }
-        for (cell in uniqueCells) {
-            val cellEntity = CellularSampleEntity(
-                sessionId = sessionId,
-                timestampMs = sampleTime,
-                cellType = cell.cellType,
-                isRegistered = cell.isRegistered,
-                mcc = cell.mcc,
-                mnc = cell.mnc,
-                cellId = cell.cellId,
-                areaCode = cell.areaCode,
-                pci = cell.pci,
-                arfcn = cell.arfcn,
-                dbm = cell.dbm,
-                rsrp = cell.rsrp,
-                rsrq = cell.rsrq,
-                rssnr = cell.rssnr,
-                timingAdvance = cell.timingAdvance
-            )
-            sessionDao.insertCellularSample(cellEntity)
+        if (uniqueCells.isNotEmpty()) {
+            val cellEntities = uniqueCells.map { cell ->
+                CellularSampleEntity(
+                    sessionId = sessionId,
+                    timestampMs = sampleTime,
+                    cellType = cell.cellType,
+                    isRegistered = cell.isRegistered,
+                    mcc = cell.mcc,
+                    mnc = cell.mnc,
+                    cellId = cell.cellId,
+                    areaCode = cell.areaCode,
+                    pci = cell.pci,
+                    arfcn = cell.arfcn,
+                    dbm = cell.dbm,
+                    rsrp = cell.rsrp,
+                    rsrq = cell.rsrq,
+                    rssnr = cell.rssnr,
+                    timingAdvance = cell.timingAdvance
+                )
+            }
+            sessionDao.insertCellularSamples(cellEntities)
         }
 
         // 3. Record Spoofing Anomaly Event if Risk is NOT NORMAL
