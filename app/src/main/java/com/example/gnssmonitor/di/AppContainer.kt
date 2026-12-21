@@ -32,13 +32,18 @@ class AppContainer(appContext: Context) {
         SessionUseCases(sessionRepository)
     }
 
+    private val exportSessionEvalJsonlUseCase by lazy {
+        com.example.gnssmonitor.domain.usecase.ExportSessionEvalJsonlUseCase(sessionRepository)
+    }
+
     val telemetryViewModelFactory: ViewModelProvider.Factory by lazy {
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return TelemetryViewModel(
                     observeLocationTelemetryUseCase = observeLocationTelemetryUseCase,
-                    sessionUseCases = sessionUseCases
+                    sessionUseCases = sessionUseCases,
+                    exportSessionEvalJsonlUseCase = exportSessionEvalJsonlUseCase
                 ) as T
             }
         }

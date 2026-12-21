@@ -26,6 +26,13 @@ class MainActivity : ComponentActivity() {
     private var launchPermissionRequest: () -> Unit = {}
     private var currentLanguageTag by mutableStateOf("en")
 
+    private var writeExportToUriCallback: ((android.net.Uri) -> Unit)? = null
+    private val createDocumentLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/jsonl")
+    ) { uri ->
+        uri?.let { writeExportToUriCallback?.invoke(it) }
+    }
+
     private val requiredPermissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -94,6 +101,15 @@ class MainActivity : ComponentActivity() {
                     onToggleSession = telemetryViewModel::toggleSession,
                     onSelectSession = telemetryViewModel::selectSession,
                     onSelectSatellite = telemetryViewModel::selectSatellite,
+                    onExportSession = { sessionId ->
+                        telemetryViewModel.exportSessionJsonl(sessionId) { defaultFileName ->
+                            writeExportToUriCallback = { uri ->
+                                telemetryViewModel.writeExportToUri(contentResolver, uri)
+                            }
+                            createDocumentLauncher.launch(defaultFileName)
+                        }
+                    },
+                    onClearExportResult = telemetryViewModel::clearExportResult,
                     currentLanguageTag = currentLanguageTag,
                     onToggleLanguage = {
                         val nextLang = if (currentLanguageTag == "uk") "en" else "uk"

@@ -54,7 +54,8 @@ data class SessionHistoryUiState(
     val canStopSession: Boolean = false,
     val remainingSecondsToStop: Int = 0,
     val sessionCellularSamples: List<CellularSampleEntity> = emptyList(),
-    val anomalyTimestampsMs: Set<Long> = emptySet()
+    val anomalyTimestampsMs: Set<Long> = emptySet(),
+    val exportResult: Result<Unit>? = null
 )
 
 fun constellationShortCode(type: Int): String = when (type) {

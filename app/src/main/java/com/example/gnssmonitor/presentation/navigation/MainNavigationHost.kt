@@ -45,6 +45,8 @@ fun MainNavigationHost(
     onToggleSession: () -> Unit,
     onSelectSession: (String) -> Unit,
     onSelectSatellite: (String) -> Unit,
+    onExportSession: (String) -> Unit,
+    onClearExportResult: () -> Unit,
     onToggleLanguage: () -> Unit,
     currentLanguageTag: String,
     onOtherDestinationContent: @Composable (AppDestination, PaddingValues) -> Unit = { _, _ -> },
@@ -133,6 +135,8 @@ fun MainNavigationHost(
                     historyState = historyState,
                     onSelectSession = onSelectSession,
                     onSelectSatellite = onSelectSatellite,
+                    onExportSession = onExportSession,
+                    onClearExportResult = onClearExportResult,
                     contentPadding = innerPadding
                 )
 

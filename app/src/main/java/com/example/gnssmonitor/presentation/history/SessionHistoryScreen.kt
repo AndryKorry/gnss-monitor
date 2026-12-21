@@ -1,5 +1,6 @@
 package com.example.gnssmonitor.presentation.history
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GppBad
 import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.GppMaybe
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -64,10 +68,24 @@ fun SessionHistoryScreen(
     historyState: SessionHistoryUiState,
     onSelectSession: (String) -> Unit,
     onSelectSatellite: (String) -> Unit,
+    onExportSession: (String) -> Unit,
+    onClearExportResult: () -> Unit,
     anomalyTimestampsMs: Set<Long> = emptySet(),
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
+    val context = LocalContext.current
+    val successMsg = stringResource(R.string.msg_export_success)
+    val errorMsg = stringResource(R.string.msg_export_error)
+
+    LaunchedEffect(historyState.exportResult) {
+        historyState.exportResult?.let { result ->
+            val msg = if (result.isSuccess) successMsg else errorMsg
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            onClearExportResult()
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -80,6 +98,7 @@ fun SessionHistoryScreen(
             historyState = historyState,
             onToggleExpandSession = onSelectSession,
             onSelectSatellite = onSelectSatellite,
+            onExportSession = onExportSession,
             anomalyTimestampsMs = anomalyTimestampsMs
         )
     }
@@ -90,6 +109,7 @@ private fun SessionsExpandableCard(
     historyState: SessionHistoryUiState,
     onToggleExpandSession: (String) -> Unit,
     onSelectSatellite: (String) -> Unit,
+    onExportSession: (String) -> Unit,
     anomalyTimestampsMs: Set<Long>
 ) {
     val sessions = historyState.sessions
@@ -233,6 +253,7 @@ private fun SessionsExpandableCard(
                             historyState = historyState,
                             fullTimeFormatter = fullTimeFormatter,
                             onSelectSatellite = onSelectSatellite,
+                            onExportSession = onExportSession,
                             anomalyTimestampsMs = anomalyTimestampsMs
                         )
                     }
@@ -253,6 +274,7 @@ private fun ExpandedSessionContent(
     historyState: SessionHistoryUiState,
     fullTimeFormatter: SimpleDateFormat,
     onSelectSatellite: (String) -> Unit,
+    onExportSession: (String) -> Unit,
     anomalyTimestampsMs: Set<Long>
 ) {
     val startText = fullTimeFormatter.format(Date(session.startedAtMs))
@@ -438,6 +460,20 @@ private fun ExpandedSessionContent(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            HorizontalDivider()
+
+            Button(
+                onClick = { onExportSession(session.sessionId) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Save,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Text(stringResource(R.string.btn_export_jsonl))
             }
         }
     }

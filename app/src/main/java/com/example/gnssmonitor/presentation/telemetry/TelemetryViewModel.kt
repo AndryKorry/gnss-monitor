@@ -24,7 +24,8 @@ import kotlin.math.abs
 
 class TelemetryViewModel(
     private val observeLocationTelemetryUseCase: ObserveLocationTelemetryUseCase,
-    private val sessionUseCases: SessionUseCases
+    private val sessionUseCases: SessionUseCases,
+    private val exportSessionEvalJsonlUseCase: com.example.gnssmonitor.domain.usecase.ExportSessionEvalJsonlUseCase
 ) : ViewModel() {
 
     val state: StateFlow<LocationTelemetryState> = observeLocationTelemetryUseCase.state
@@ -316,5 +317,46 @@ class TelemetryViewModel(
         val minutes = (totalSeconds % 3_600L) / 60L
         val seconds = totalSeconds % 60L
         return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+    }
+
+    private var pendingExportContent: String? = null
+
+    fun exportSessionJsonl(
+        sessionId: String,
+        onLaunchFilePicker: (defaultFileName: String) -> Unit
+    ) {
+        viewModelScope.launch {
+            _historyState.update { it.copy(exportResult = null) }
+            val result = exportSessionEvalJsonlUseCase(sessionId)
+            result.fold(
+                onSuccess = { content ->
+                    pendingExportContent = content
+                    onLaunchFilePicker("gnss_eval_session_$sessionId.jsonl")
+                },
+                onFailure = { err ->
+                    _historyState.update { it.copy(exportResult = Result.failure(err)) }
+                }
+            )
+        }
+    }
+
+    fun writeExportToUri(
+        contentResolver: android.content.ContentResolver,
+        uri: android.net.Uri
+    ): Result<Unit> {
+        val content = pendingExportContent ?: return Result.failure(IllegalStateException("No pending export content"))
+        return runCatching {
+            contentResolver.openOutputStream(uri)?.use { outputStream ->
+                outputStream.write(content.toByteArray(Charsets.UTF_8))
+            } ?: throw IllegalStateException("Could not open output stream for URI")
+            pendingExportContent = null
+            _historyState.update { it.copy(exportResult = Result.success(Unit)) }
+        }.onFailure { err ->
+            _historyState.update { it.copy(exportResult = Result.failure(err)) }
+        }
+    }
+
+    fun clearExportResult() {
+        _historyState.update { it.copy(exportResult = null) }
     }
 }

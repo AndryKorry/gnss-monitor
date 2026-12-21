@@ -157,4 +157,7 @@
     <string name="home_gps_vs_fused_title">GPS_PROVIDER vs FusedLocationProvider</string>
     <string name="home_gps_vs_fused_desc">• GPS_PROVIDER (Direct Hardware Receiver) — direct access to the device GNSS hardware chip. Works outdoors under open sky, produces raw satellite telemetry, and consumes more power.\n\n• FusedLocationProvider (Smoothed Location) — Google Play Services intelligent fusion layer. Blends GPS, Wi-Fi networks, Cell Towers, Bluetooth beacons, and motion sensors (accelerometer/gyroscope) for instant indoor location and high battery efficiency.</string>
     <string name="fmt_history_cell_records">Cell samples: %1$d | Unique cells: %2$d</string>
+    <string name="btn_export_jsonl">Export JSONL</string>
+    <string name="msg_export_success">Session exported successfully</string>
+    <string name="msg_export_error">Failed to export session</string>
 </resources>

@@ -157,4 +157,7 @@
     <string name="home_gps_vs_fused_title">GPS_PROVIDER vs FusedLocationProvider</string>
     <string name="home_gps_vs_fused_desc">• GPS_PROVIDER (Прямий приймач) — прямий доступ до внутрішнього супутникового чипсета Android. Працює лише на відкритому просторі під відкритим небом, видає сиру супутникову телеметрію та потребує більше енергії.\n\n• FusedLocationProvider (Згладжена позиція) — інтелектуальний сервіс Google Play Services. Він об\'єднує супутники, Wi-Fi мережі, вежі стільникового зв\'язку (Cell Towers), Bluetooth-маячки та датчики руху (акселерометр/гіроскоп). Це забезпечує миттєву локацію навіть усередині будівель та суттєво економить заряд батареї.</string>
     <string name="fmt_history_cell_records">Записів стільникових: %1$d | Унікальних комірок: %2$d</string>
+    <string name="btn_export_jsonl">Експортувати JSONL</string>
+    <string name="msg_export_success">Сесію успішно експортовано</string>
+    <string name="msg_export_error">Помилка експорту сесії</string>
 </resources>
